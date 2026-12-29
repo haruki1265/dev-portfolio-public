@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, PUT } from "@/app/api/data/route";
+import { localToday } from "./dates";
 import { readData, writeData } from "./fileData";
 import { ConflictError, createStore } from "./store";
 import type { AppData } from "./types";
@@ -12,7 +13,10 @@ const app = (...names: string[]): AppData => ({
   subscriptions: names.map((name) => ({
     id: name, name, price: 100, currency: "JPY", cycle: "monthly", startsOn: "2027-01-10",
     trial: false, canceled: false, expense: false, considering: false, category: "", memo: "", cancelUrl: "",
+    // 支払日が来ても支出に入らないようにして、いつ走らせても同じ結果にする
+    postedUntil: "2099-12-31",
   })),
+  spendings: [],
 });
 
 let dir: string;
@@ -93,6 +97,32 @@ describe("画面からの読み書き", () => {
     expect((await put(ok, "text/plain")).status).toBe(403);
     expect((await put('{"data":{},"rev":""}', "application/json")).status).toBe(400);
     expect(readData(dir).exists).toBe(false);
+    const beforeSpendings = JSON.stringify({ data: { version: 1, subscriptions: [] }, rev: "" });
+    expect((await put(beforeSpendings, "application/json")).status).toBe(400);
     expect((await put(ok, "application/json")).status).toBe(200);
+  });
+  it("スマホからは、設定した名前と自分のアカウントのときだけ通す", () => {
+    const host = "my-pc.example-net.ts.net";
+    const call = (headers: Record<string, string>) => GET(new Request("http://localhost:3103/api/data", { headers })).status;
+    const mine = { host, "tailscale-user-login": "me@example.com" };
+    expect(call(mine)).toBe(403);
+    writeFileSync(join(dir, "phone.json"), JSON.stringify({ host, login: "me@example.com" }));
+    expect(call(mine)).toBe(200);
+    expect(call({ ...mine, origin: `https://${host}` })).toBe(200);
+    expect(call({ host })).toBe(403);
+    expect(call({ ...mine, "tailscale-user-login": "other@example.com" })).toBe(403);
+    expect(call({ ...mine, host: "other.example-net.ts.net" })).toBe(403);
+    expect(call({ ...mine, origin: "https://evil.example" })).toBe(403);
+  });
+  it("開いたときに、支払日が来たものを支出に入れてファイルに残す", async () => {
+    const due = app("a");
+    due.subscriptions[0] = { ...due.subscriptions[0], startsOn: localToday(), postedUntil: "" };
+    writeData(dir, due, "");
+    const s = createStore(request);
+    const loaded = await s.load();
+    expect(loaded?.data.spendings).toHaveLength(1);
+    expect(readData(dir).data).toEqual(loaded?.data);
+    await s.save({ ...loaded!.data, spendings: [] });
+    expect((await s.load())?.data.spendings).toEqual([]);
   });
 });

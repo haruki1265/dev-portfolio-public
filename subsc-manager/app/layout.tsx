@@ -7,10 +7,10 @@ const body = IBM_Plex_Sans_JP({ variable: "--font-body", weight: ["400", "600"],
 const num = Barlow_Condensed({ variable: "--font-num", weight: "500", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "サブスク管理",
+  title: "サブスク・支出管理",
   // desktop/start.mjs が、3103番で動いているのがこのアプリかを見分けるのに使う
   applicationName: "subsc-manager",
-  description: "無料期間の解約忘れを防ぎ、サブスクの更新日と合計を1か所で見る",
+  description: "何にいくら使ったかと、サブスクの更新日を1か所で見る",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
