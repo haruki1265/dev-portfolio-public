@@ -37,6 +37,24 @@ export type Subscription = {
   memo: string;
   /** 自分で入れた解約ページの URL。空なら名前から探す（lib/cancel.ts） */
   cancelUrl: string;
+  /** この日の分まで支出に入れた（lib/spending.ts）。空なら、まだ数え始めていない */
+  postedUntil: string;
 };
 
-export type AppData = { version: 1; subscriptions: Subscription[] };
+export const SPEND_CATEGORIES = ["食費", "交通", "日用品", "服と美容", "遊びと交際", "勉強", "健康", "サブスク", "その他"] as const;
+export type SpendCategory = (typeof SPEND_CATEGORIES)[number];
+
+/** 使ったお金1件 */
+export type Spending = {
+  id: string;
+  date: string;
+  amount: number;
+  /** 手で入れるのは円だけ。サブスクから自動で入るものは、サブスクの通貨のまま */
+  currency: Currency;
+  category: SpendCategory;
+  memo: string;
+  /** 支払日が来て、サブスクか定期の出費から自動で入ったものか */
+  auto: boolean;
+};
+
+export type AppData = { version: 1; subscriptions: Subscription[]; spendings: Spending[] };

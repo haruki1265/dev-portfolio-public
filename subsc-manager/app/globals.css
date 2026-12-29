@@ -41,6 +41,45 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .notice { background: var(--panel); border-radius: 6px; padding: 10px 16px; font-size: 14px; }
 
+a.btn { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
+.btn:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
+.tabs { display: flex; flex: 1; gap: 4px; margin-left: 20px; }
+.tabs a { display: grid; place-items: center; min-height: 44px; padding: 0 16px; color: var(--ink-2); text-decoration: none; font-weight: 600; border-bottom: 3px solid #0000; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); border-color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ホーム：月の合計と、種類ごとの棒 */
+.month { display: flex; align-items: center; gap: 12px; }
+.month h2 { font-size: 20px; min-width: 6.5em; text-align: center; }
+.month-total .month { margin: 0 0 20px; }
+.total { font-family: var(--f-num); font-size: clamp(72px, 15vw, 160px); line-height: 1; margin: 4px 0 12px -0.02em; font-variant-numeric: tabular-nums; }
+.bars { display: flex; flex-direction: column; gap: 14px; }
+.bars li { display: grid; grid-template-columns: 6.5em 1fr 7em 3em; align-items: center; gap: 4px 16px; }
+.bar { height: 20px; background: var(--panel); border-radius: 0 3px 3px 0; }
+.bar span { display: block; height: 100%; min-width: 2px; background: var(--ink-2); border-radius: inherit; }
+.bars li:first-child .bar span { background: var(--accent); }
+.share { text-align: right; }
+
+/* 支出の記録と一覧 */
+.spending-form { background: var(--panel); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.spending-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; min-width: 0; }
+.spending-form input:not([type="radio"]) { width: 100%; min-height: 44px; border: 1px solid var(--field-line); border-radius: 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 400; }
+.spending-form .amount input { font-family: var(--f-num); font-size: 40px; line-height: 1.1; max-width: 320px; }
+.spending-form input[aria-invalid="true"] { border-color: var(--danger); }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.spending-form .kind { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--line); border-radius: 6px; font-size: 16px; font-weight: 400; cursor: pointer; }
+.kind input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.spending-form .kind:has(:checked) { background: var(--key-bg); border-color: var(--accent); font-weight: 600; }
+.kind:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fields.two { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: start; }
+.saved { color: var(--accent); align-self: center; text-align: right; }
+.dialog:has(.spending-form) .dialog-head { padding: 20px 20px 0; }
+.dialog .spending-form { background: none; }
+.day h3 { font-size: 14px; font-weight: 400; color: var(--ink-2); margin: 0 0 4px; }
+.spending { width: 100%; min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 4px; border: none; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.spending:hover { background: var(--panel); }
+
 /* いちばん大事な1件と合計 */
 .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px 48px; flex-wrap: wrap; }
 .headline { min-width: 0; overflow-wrap: anywhere; }
@@ -165,6 +204,14 @@ legend { float: left; font-size: 14px; font-weight: 600; padding: 0; }
 /* スマホ幅 */
 @media (max-width: 720px) {
   .app { padding: 16px 16px 48px; gap: 32px; }
+  .top .tabs { order: 1; flex-basis: 100%; margin: 0; }
+  .tabs a { flex: 1; padding: 0 4px; }
+  .bars li { grid-template-columns: 1fr auto 3em; }
+  .bars .bar { grid-row: 2; grid-column: 1 / -1; height: 14px; }
+  .spending-form { padding: 16px; }
+  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .spending-form .kind { padding: 0 4px; font-size: 15px; }
+  .fields.two { grid-template-columns: 1fr; }
   .stats { gap: 20px 28px; }
   .stat-num { font-size: 34px; }
   .ticket { grid-template-columns: 1fr 92px; }

@@ -1,5 +1,7 @@
 # 選考管理（job-tracker）
 
+▶ 動かしてみる：https://job-tracker-portfolio.vercel.app
+
 就活の選考状況・締切・企業研究（年収・初任給・離職率など）を1か所で管理し、企業同士を比べる Web アプリ。
 
 ## 何を作ったか

@@ -91,6 +91,7 @@ export default function SubscriptionDialog({ initial, joining = false, today, on
       category: category.trim(),
       memo: memo.trim(),
       cancelUrl: expense ? "" : (toCancelUrl(cancelUrl) ?? ""),
+      postedUntil: sameSchedule ? initial.postedUntil : "",
     });
   }
 

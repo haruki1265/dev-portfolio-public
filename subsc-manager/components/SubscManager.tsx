@@ -1,40 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { focusOf, formatMoney, selectedTotals, sortByNext, totalsOf, type Item, type Total } from "@/lib/billing";
 import { cancelPageOf } from "@/lib/cancel";
-import { addDays, formatDate, localToday } from "@/lib/dates";
-import { ConflictError, type Store } from "@/lib/store";
-import { CYCLES, type AppData, type Subscription } from "@/lib/types";
+import { addDays, formatDate } from "@/lib/dates";
+import { CYCLES, type Subscription } from "@/lib/types";
 import ConfirmDialog from "./ConfirmDialog";
 import SubscriptionDialog from "./SubscriptionDialog";
 import Timeline from "./Timeline";
-
-/** 今日の日付。日をまたいで開いたままでも、数え直す。 */
-function useToday(): string {
-  const [today, setToday] = useState(() => localToday());
-  useEffect(() => {
-    const update = () => setToday(localToday());
-    const timer = window.setInterval(update, 60_000);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
-  return today;
-}
 
 function priceLabel(s: Subscription): string {
   const unit = CYCLES.find((c) => c.id === s.cycle)?.unit;
   return `${formatMoney(s.price, s.currency)}／${unit}`;
 }
 
-const SERVER_DOWN =
-  "アプリの裏の動きが止まっていて、読み書きができません。デスクトップのアイコンから開き直してください。直前に変えた内容は、保存できていないことがあります。";
+type Props = {
+  subs: Subscription[];
+  today: string;
+  /** 変えた一覧を保存する。message は、保存できたら画面の上に出す */
+  onChange: (subs: Subscription[], message?: string) => void;
+};
 
-export default function SubscManager({ store, initial }: { store: Store; initial: AppData }) {
-  const [data, setData] = useState<AppData>(initial);
+export default function SubscManager({ subs, today, onChange }: Props) {
   // null：閉じている、"new"：追加、それ以外：編集する契約
   const [editing, setEditing] = useState<Subscription | "new" | null>(null);
   const [joining, setJoining] = useState<Subscription | null>(null);
@@ -43,44 +30,7 @@ export default function SubscManager({ store, initial }: { store: Store; initial
   const [torn, setTorn] = useState<string[]>([]);
   // 合計を見たくて選んだもの。見くらべるための一時的なものなので保存しない
   const [selected, setSelected] = useState<string[]>([]);
-  const [notice, setNotice] = useState("");
-  const today = useToday();
 
-  // 別の窓で変えた内容を、この窓に戻ってきたときに取り込む
-  useEffect(() => {
-    const refresh = () => {
-      store.load().then(
-        (loaded) => loaded && setData(loaded.data),
-        () => setNotice(SERVER_DOWN),
-      );
-    };
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [store]);
-
-  /** 専用の窓には再読み込みのボタンがないので、画面から読み直す。止まっているときは、エラーの画面に移らず知らせる */
-  function reload() {
-    store.load().then(
-      () => window.location.reload(),
-      () => setNotice(SERVER_DOWN),
-    );
-  }
-
-  function commit(subscriptions: Subscription[], message = "") {
-    const next: AppData = { version: 1, subscriptions };
-    setData(next);
-    setNotice("");
-    store.save(next).then(
-      () => message && setNotice(message),
-      (error: unknown) => {
-        if (!(error instanceof ConflictError)) return setNotice(SERVER_DOWN);
-        if (error.current) setData(error.current);
-        setNotice("ほかの窓で変わっていたので、最新の内容に読み直しました。いまの操作は保存していないので、もう一度行ってください。");
-      },
-    );
-  }
-
-  const subs = data.subscriptions;
   const items = useMemo(() => sortByNext(subs, today), [subs, today]);
   const totals = useMemo(() => totalsOf(subs, today), [subs, today]);
   const trials = items.filter((i) => i.state.kind === "trial");
@@ -102,37 +52,23 @@ export default function SubscManager({ store, initial }: { store: Store; initial
   }
 
   function save(s: Subscription) {
-    commit(subs.some((x) => x.id === s.id) ? subs.map((x) => (x.id === s.id ? s : x)) : [...subs, s]);
+    onChange(subs.some((x) => x.id === s.id) ? subs.map((x) => (x.id === s.id ? s : x)) : [...subs, s]);
     closeDialog();
   }
 
   function remove(s: Subscription) {
-    commit(subs.filter((x) => x.id !== s.id), `「${s.name}」を削除しました`);
+    onChange(subs.filter((x) => x.id !== s.id), `「${s.name}」を削除しました`);
     setDeleting(null);
     closeDialog();
   }
 
   function setCanceled(id: string, value: boolean) {
-    commit(subs.map((x) => (x.id === id ? { ...x, canceled: value } : x)));
+    onChange(subs.map((x) => (x.id === id ? { ...x, canceled: value } : x)));
     if (value) setTorn((ids) => [...ids, id]);
   }
 
   return (
-    <main className="app">
-      <header className="top">
-        <h1>サブスク管理</h1>
-        <div className="actions">
-          <button className="btn" onClick={reload} title="最新の内容に読み直す">↻ 更新</button>
-          <button className="btn primary" onClick={() => setEditing("new")}>＋ 追加</button>
-        </div>
-      </header>
-
-      {notice && (
-        <p className="notice" role="status">
-          {notice} <button className="link" onClick={() => setNotice("")}>閉じる</button>
-        </p>
-      )}
-
+    <>
       <div className="hero">
         <Headline item={focus} otherTrials={trials.filter((i) => i !== focus).length} />
         <section className="stats" aria-label="合計">
@@ -151,12 +87,13 @@ export default function SubscManager({ store, initial }: { store: Store; initial
       <section className="list-section" aria-labelledby="list-title">
         <div className="list-head">
           <h2 id="list-title">支払日が近い順</h2>
-          {selectable.length > 0 && <p className="meta">左の四角で選ぶと、選んだものだけの合計が下に出ます。</p>}
+          {tickets.length > 0 && <button className="btn primary" onClick={() => setEditing("new")}>＋ サブスクを追加</button>}
         </div>
+        {selectable.length > 0 && <p className="meta">左の四角で選ぶと、選んだものだけの合計が下に出ます。</p>}
         {tickets.length === 0 ? (
           <div className="empty">
             <p>{subs.length === 0 ? "まだ何も入っていません。無料期間中のものから入れるのがおすすめです。" : "契約中のものはありません。"}</p>
-            <button className="btn primary" onClick={() => setEditing("new")}>＋ 追加</button>
+            <button className="btn primary" onClick={() => setEditing("new")}>＋ サブスクを追加</button>
           </div>
         ) : (
           <ul className="rows">
@@ -215,8 +152,6 @@ export default function SubscManager({ store, initial }: { store: Store; initial
         </details>
       )}
 
-      <p className="meta">データはこの PC の中のファイルにだけ保存されます。</p>
-
       {selection.picked.length > 0 && (
         <section className="picked" aria-label="選んだものの合計">
           <div className="picked-sum" role="status">
@@ -260,7 +195,7 @@ export default function SubscManager({ store, initial }: { store: Store; initial
           onClose={() => setDeleting(null)}
         />
       )}
-    </main>
+    </>
   );
 }
 

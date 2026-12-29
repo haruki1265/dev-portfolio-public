@@ -10,7 +10,7 @@ const today = "2026-12-24";
 function line(...days: number[]) {
   const subs = days.map((d, i): Subscription => ({
     id: String(i), name: `見本${i}`, price: 1000, currency: "JPY", cycle: "yearly",
-    startsOn: addDays(today, d), trial: false, canceled: false, expense: false, considering: false, category: "", memo: "", cancelUrl: "",
+    startsOn: addDays(today, d), trial: false, canceled: false, expense: false, considering: false, category: "", memo: "", cancelUrl: "", postedUntil: "",
   }));
   return timelineOf(sortByNext(subs, today), today);
 }

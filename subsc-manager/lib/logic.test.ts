@@ -7,7 +7,7 @@ import type { Subscription } from "./types";
 function sub(p: Partial<Subscription> = {}): Subscription {
   return {
     id: "a", name: "見本の動画", price: 1000, currency: "JPY", cycle: "monthly",
-    startsOn: "2027-01-10", trial: false, canceled: false, expense: false, considering: false, category: "動画", memo: "", cancelUrl: "", ...p,
+    startsOn: "2027-01-10", trial: false, canceled: false, expense: false, considering: false, category: "動画", memo: "", cancelUrl: "", postedUntil: "", ...p,
   };
 }
 
@@ -162,7 +162,7 @@ describe("合計", () => {
 });
 
 describe("保存と読み込み", () => {
-  const data = { version: 1 as const, subscriptions: [sub()] };
+  const data = { version: 1 as const, subscriptions: [sub()], spendings: [] };
 
   it("検討中と定期の出費も戻り、前の版のデータではどちらも「いいえ」になる", () => {
     const list = [sub({ id: "c", considering: true }), sub({ id: "e", expense: true }), sub({ id: "ce", expense: true, considering: true })];
