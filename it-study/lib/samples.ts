@@ -7,7 +7,7 @@ type Sample = Omit<Card, "myExplanation" | "createdAt" | "updatedAt">;
 const CREATED = "2026-12-24T00:00:00.000Z";
 
 const SAMPLES: Sample[] = [
-  // 院試の科目
+  // 情報系の基礎科目
   {
     id: "sample-binary-search",
     term: "二分探索",
