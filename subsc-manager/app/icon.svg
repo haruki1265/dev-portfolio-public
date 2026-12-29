@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#101214"/>
+  <!-- 切り取り券。右の半券が切れかけている -->
+  <path fill="#1fd18a" d="M40 52h112a12 12 0 0 0 12 12v128a12 12 0 0 0-12 12H40a16 16 0 0 1-16-16V68a16 16 0 0 1 16-16z"/>
+  <path fill="#1fd18a" transform="translate(-1 0) rotate(6 172 204)" d="M184 52h18a16 16 0 0 1 16 16v120a16 16 0 0 1-16 16h-18a12 12 0 0 0-12-12V64a12 12 0 0 0 12-12z"/>
+  <path fill="none" stroke="#101214" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" d="M56 82l38 50 38-50M94 132v44M62 134h64M62 158h64"/>
+</svg>

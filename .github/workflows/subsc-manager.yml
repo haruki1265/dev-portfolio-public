@@ -1,0 +1,42 @@
+# サブスク管理（subsc-manager）の自動チェック
+# push と pull request のたびに、テスト・lint・ビルドを走らせる。
+# subsc-manager/ かこのファイルが変わったときだけ動く。
+name: subsc-manager
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "subsc-manager/**"
+      - ".github/workflows/subsc-manager.yml"
+  pull_request:
+    paths:
+      - "subsc-manager/**"
+      - ".github/workflows/subsc-manager.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: テスト・lint・ビルド
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: subsc-manager
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: subsc-manager/package-lock.json
+      - name: ライブラリを入れる（package-lock.json のとおり）
+        run: npm ci
+      - name: テスト
+        run: npm test
+      - name: lint
+        run: npm run lint
+      - name: ビルド
+        run: npm run build

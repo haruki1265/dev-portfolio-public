@@ -1,0 +1,17 @@
+# 直接使うライブラリの一覧（版はここでは決めない）
+# 版を上げるとき：uv pip compile requirements.in --universal --python-version 3.13 -o requirements.txt
+# requirements.txt は全部の版を固定した一覧（この一覧でインストールする）
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+pydantic
+python-dotenv
+passlib[bcrypt]
+bcrypt
+PyJWT
+python-multipart
+pypdf
+chromadb
+google-genai
+email-validator

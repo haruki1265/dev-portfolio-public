@@ -1,0 +1,14 @@
+# 秘密情報
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 実行中にできるデータ（アップロードされたファイル・ベクトルDB）
+uploads/
+chroma_db/

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "job-tracker",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "job-tracker", "run", "dev", "--", "--port", "3100"],
+      "port": 3100
+    }
+  ]
+}

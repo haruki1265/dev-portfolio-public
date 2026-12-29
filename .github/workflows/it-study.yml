@@ -1,0 +1,42 @@
+# IT用語ノート（it-study）の自動チェック
+# push と pull request のたびに、テスト・lint・ビルドを走らせる。
+# it-study/ かこのファイルが変わったときだけ動く。
+name: it-study
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "it-study/**"
+      - ".github/workflows/it-study.yml"
+  pull_request:
+    paths:
+      - "it-study/**"
+      - ".github/workflows/it-study.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: テスト・lint・ビルド
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: it-study
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: it-study/package-lock.json
+      - name: ライブラリを入れる（package-lock.json のとおり）
+        run: npm ci
+      - name: テスト
+        run: npm test
+      - name: lint
+        run: npm run lint
+      - name: ビルド
+        run: npm run build

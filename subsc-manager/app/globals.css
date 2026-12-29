@@ -1,0 +1,185 @@
+/* デザイン：計器のような黒い画面。数字を主役にし、強調は緑だけ。文字は真っ白にせず、まぶしさを抑える */
+:root {
+  color-scheme: dark;
+  --f-body: var(--font-body), "IBM Plex Sans JP", system-ui, sans-serif;
+  --f-num: var(--font-num), "Barlow Condensed", var(--f-body);
+  --bg: #101214;
+  --panel: #1a1d20;
+  --ink: #e4e8ea;
+  --ink-2: #a3abb1;
+  --line: #3a4046;
+  --field-line: #7b848c; /* 入力欄の枠と切り取り線（黒地で見分けられる濃さ） */
+  --accent: #1fd18a;
+  --key-bg: #12382a;
+  --danger: #ff8f85;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+h1, h2 { font-weight: 600; margin: 0; }
+strong { font-weight: 600; }
+p { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:is(button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.loading { padding: 48px; color: var(--ink-2); }
+.app { max-width: 1120px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 40px; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.top h1 { font-size: 20px; }
+.hint, .meta { font-size: 14px; color: var(--ink-2); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn { border: 1px solid var(--line); border-radius: 6px; padding: 8px 18px; min-height: 44px; font-weight: 600; cursor: pointer; background: none; white-space: nowrap; }
+.btn.primary { background: var(--key-bg); border-color: var(--accent); }
+.btn.danger { color: var(--danger); }
+.btn.small { padding: 6px 14px; font-size: 14px; }
+.btn:hover { border-color: var(--ink); }
+.link { background: none; border: none; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+
+.notice { background: var(--panel); border-radius: 6px; padding: 10px 16px; font-size: 14px; }
+
+/* いちばん大事な1件と合計 */
+.hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px 48px; flex-wrap: wrap; }
+.headline { min-width: 0; overflow-wrap: anywhere; }
+.count { font-family: var(--f-num); font-size: clamp(128px, 18vw, 208px); line-height: 0.86; margin: 12px 0 14px -0.03em; font-variant-numeric: tabular-nums; }
+.count-unit { font-size: 0.26em; margin-left: 0.15em; }
+.count-text { font-size: clamp(40px, 9vw, 104px); font-weight: 600; line-height: 1.2; }
+.headline:not(:has(strong)) .count-text { font-size: clamp(28px, 5vw, 48px); }
+.deadline { color: var(--accent); font-weight: 600; }
+.stats { display: flex; flex-wrap: wrap; gap: 24px 40px; }
+.stat-label { font-size: 14px; }
+.stat-num { font-family: var(--f-num); font-size: 44px; line-height: 1.1; }
+
+/* 今日から60日の目盛り。支払いの日に旗を立てる */
+.timeline { display: grid; }
+.stops { display: contents; }
+.track { grid-area: 2 / 1; position: relative; height: 40px; animation: draw 0.8s ease-out; }
+.track-line { height: 40px; border-right: 1px solid var(--field-line); background:
+  linear-gradient(90deg, var(--field-line) 1px, #0000 1px) 0 50% / calc(100% / 60 * 7) 24px repeat-x,
+  linear-gradient(90deg, var(--line) 1px, #0000 1px) 0 50% / calc(100% / 60) 10px repeat-x; }
+.tick { position: absolute; top: 8px; line-height: 24px; padding: 0 8px 0 2px; background: var(--bg); font-size: 14px; color: var(--ink-2); }
+.mark { position: absolute; top: 0; width: 2px; height: 40px; background: var(--ink); }
+.mark.focus { width: 4px; background: var(--accent); z-index: 1; }
+.stop { grid-column: 1; margin-left: var(--x); width: var(--w); min-width: 0; border-left: 2px solid var(--ink); padding: 0 12px; display: flex; flex-direction: column; gap: 2px; }
+.stop.above { grid-row: 1; align-self: end; padding-bottom: 12px; }
+.stop.below { grid-row: 3; align-self: start; padding-top: 12px; }
+.stop.focus { border-left: 4px solid var(--accent); }
+.stop-title { font-family: var(--f-num); font-size: 28px; line-height: 1.1; }
+.stop.focus .stop-title { color: var(--accent); }
+.stop-line { display: flex; justify-content: space-between; gap: 0 8px; font-size: 14px; }
+.stop-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.45; }
+.stop-price { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.later { grid-row: 4; margin-top: 12px; }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* 一覧 */
+.list-section { display: flex; flex-direction: column; gap: 14px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.list-head h2 { font-size: 20px; }
+.empty { background: var(--panel); border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 20px; background: var(--panel); border-radius: 6px; padding: 14px 20px; }
+.row.considering { grid-template-columns: 44px 1fr auto auto; padding-left: 8px; border: 1px dashed var(--field-line); background: none; }
+.when, .what { display: flex; flex-direction: column; min-width: 0; }
+.what { align-items: flex-start; gap: 4px; overflow-wrap: anywhere; }
+.days { font-family: var(--f-num); font-size: 30px; line-height: 1.15; }
+
+/* 切り取り券。欠けは mask で作るので、券の中の文字や枠には影響しない */
+.ticket { --paper: var(--panel); --notch: 8px; display: grid; grid-template-columns: 1fr 128px; }
+.ticket.soon { --paper: var(--key-bg); }
+.ticket.soon .days { color: var(--accent); }
+.ticket-main, .stub { background: var(--paper); transition: background-color 0.3s; }
+.ticket-main { display: grid; grid-template-columns: 44px 170px 1fr auto; align-items: center; gap: 8px 20px; padding: 16px 24px 16px 8px; border-radius: 6px 0 0 6px; min-width: 0;
+  mask: radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.stub { position: relative; border-radius: 0 6px 6px 0; transform-origin: 0 100%; transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.6, 1), background-color 0.3s;
+  mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.stub::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; border-left: 2px dashed var(--field-line); }
+.stub button { width: 100%; height: 100%; min-height: 64px; border: none; background: none; font-weight: 600; cursor: pointer; border-radius: 0 6px 6px 0; }
+.stub button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.stub button:focus-visible { outline-offset: -8px; }
+.ticket:not(.torn) .stub:has(button:hover) { transform: rotate(1.5deg); }
+.ticket.torn .stub { transform: translate(8px, 4px) rotate(5deg); }
+.ticket.torn :is(.days, .price, .link.name) { color: var(--ink-2); }
+.ticket.torn .price { text-decoration: line-through; }
+
+.link.name { font-weight: 600; color: var(--ink); text-align: left; overflow-wrap: anywhere; text-decoration-color: var(--field-line); }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 13px; padding: 0 8px; border-radius: 4px; border: 1px solid var(--field-line); }
+.tag.trial { border-color: var(--accent); color: var(--accent); }
+.memo { white-space: pre-wrap; }
+.price { font-family: var(--f-num); font-size: 24px; text-align: right; }
+
+/* 選んだものの合計。一覧のどこを見ていても見えるよう、画面の下に貼り付ける */
+.pick { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; cursor: pointer; }
+.pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.picked { position: sticky; bottom: 12px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; background: var(--key-bg); border: 1px solid var(--accent); border-radius: 6px; padding: 12px 20px; }
+.picked-sum, .picked-money { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 20px; }
+.picked-money { gap: 0 6px; }
+.app:has(.picked) :is(button, input, a) { scroll-margin-bottom: 140px; }
+
+.canceled summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+
+/* 追加・編集 */
+.dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--bg); color: var(--ink); }
+.dialog::backdrop { background: rgb(0 0 0 / 0.65); }
+.dialog form { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; }
+.dialog-head h2 { font-size: 24px; }
+.dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; min-width: 0; }
+.dialog label .hint { font-weight: 400; }
+.dialog input:not([type="radio"]), .dialog select, .dialog textarea { width: 100%; min-height: 44px; border: 1px solid var(--field-line); border-radius: 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 400; }
+.dialog [aria-invalid="true"] { border-color: var(--danger); }
+.error { color: var(--danger); }
+fieldset { border: none; background: var(--panel); border-radius: 6px; padding: 16px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+legend { float: left; font-size: 14px; font-weight: 600; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.dialog .choice { flex: 1; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 2px solid transparent; border-radius: 6px; background: var(--bg); font-size: 16px; cursor: pointer; }
+.dialog .choice:has(:checked) { background: var(--key-bg); border-color: var(--accent); }
+.choice input { width: 18px; height: 18px; accent-color: var(--accent); }
+.fields.three { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; align-items: start; }
+.dialog-foot { display: flex; gap: 8px; }
+.spacer { flex: 1; }
+.dialog.confirm { width: min(440px, calc(100vw - 24px)); padding: 24px 28px; overflow-wrap: anywhere; }
+.confirm h2 { font-size: 20px; }
+.confirm p { margin: 8px 0 24px; }
+
+/* 目盛りを横に並べると旗が狭くなる幅では、縦の目盛りにする。旗の間は日数に合わせて空ける */
+@media (max-width: 900px) {
+  .timeline { display: block; }
+  .track { display: none; }
+  .stops { display: block; position: relative; padding-left: 28px; }
+  .stops::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 0; width: 12px; background: linear-gradient(var(--line) 1px, #0000 1px) 0 0 / 100% 8px; }
+  .stop, .stop.focus { position: relative; width: auto; margin: 0; padding: 0; border: none; }
+  .stop + .stop { margin-top: calc(18px + var(--gap)); }
+  .stop::before { content: ""; position: absolute; left: -28px; top: 14px; width: 20px; height: 2px; background: var(--ink); }
+  .stop.focus::before { height: 4px; background: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* スマホ幅 */
+@media (max-width: 720px) {
+  .app { padding: 16px 16px 48px; gap: 32px; }
+  .stats { gap: 20px 28px; }
+  .stat-num { font-size: 34px; }
+  .ticket { grid-template-columns: 1fr 92px; }
+  .ticket.torn .stub { transform: translate(4px, 3px) rotate(1.5deg); }
+  .ticket-main { grid-template-columns: 44px 1fr; gap: 6px 12px; padding: 14px 16px 14px 4px; }
+  .ticket-main > :not(:first-child) { grid-column: 2; }
+  .price { text-align: left; }
+  .dialog form { padding: 20px 16px; }
+  .dialog .choice { padding: 8px 6px; gap: 6px; }
+  fieldset .choices { flex-direction: column; }
+  .dialog fieldset { padding: 14px 12px; }
+  .row.considering { grid-template-columns: 44px 1fr auto; padding: 14px 16px 14px 4px; gap: 6px 12px; }
+  .row.considering .what { grid-column: 2 / -1; }
+  .row.considering .price { grid-column: 2; }
+  .picked { padding: 10px 14px; bottom: 8px; }
+  .fields.three { grid-template-columns: 1fr 1fr; }
+  .fields.three label:first-child { grid-column: 1 / -1; }
+}

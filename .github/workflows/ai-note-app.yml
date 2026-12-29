@@ -1,0 +1,60 @@
+# AI秘書ノート（ai-note-app）の自動チェック
+# push と pull request のたびに、API のテストと、画面の lint・ビルドを走らせる。
+# ai-note-app/ かこのファイルが変わったときだけ動く。
+name: ai-note-app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ai-note-app/**"
+      - ".github/workflows/ai-note-app.yml"
+  pull_request:
+    paths:
+      - "ai-note-app/**"
+      - ".github/workflows/ai-note-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: API のテスト（pytest）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-note-app/backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: ai-note-app/backend/.python-version
+          cache: pip
+          cache-dependency-path: ai-note-app/backend/requirements-dev.txt
+      - name: ライブラリを入れる（版を固定した一覧から）
+        run: pip install -r requirements-dev.txt
+      # テストは DB に SQLite を使い、Gemini と ChromaDB は偽物に差し替えるので、
+      # API キーなどの秘密の値は要らない
+      - name: テスト
+        run: python -m pytest -q
+
+  frontend:
+    name: 画面の lint とビルド
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-note-app/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ai-note-app/frontend/package-lock.json
+      - name: ライブラリを入れる（package-lock.json のとおり）
+        run: npm ci
+      - name: lint
+        run: npm run lint
+      - name: ビルド
+        run: npm run build
