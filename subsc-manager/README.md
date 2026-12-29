@@ -1,5 +1,7 @@
 # サブスク管理（subsc-manager）
 
+▶ 動かしてみる：https://subsc-manager-portfolio.vercel.app
+
 無料期間の解約忘れを防ぎ、サブスクの更新日と合計を1か所で見る Web アプリ。
 
 ## 何を作ったか
