@@ -58,7 +58,12 @@ export default function Loader() {
   if (!failed) return <p className="loading">読み込み中…</p>;
   return (
     <div className="loading" role="alert">
-      <p>データを読み込めませんでした。PC ではデスクトップのアイコンから開き直してください。スマホでは、PC がスリープしていないかを確かめてください。</p>
+      <p>
+        データを読み込めませんでした。
+        {BROWSER_ONLY
+          ? "プライベートモードや、ブラウザの保存の設定を確かめてください。"
+          : "PC ではデスクトップのアイコンから開き直してください。スマホでは、PC がスリープしていないかを確かめてください。"}
+      </p>
       <p><button className="btn" onClick={() => void load()}>もう一度読み込む</button></p>
     </div>
   );

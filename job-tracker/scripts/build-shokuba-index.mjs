@@ -3,13 +3,14 @@
 // 使い方（job-tracker フォルダで）:
 //   1. https://shokuba.mhlw.go.jp/shokuba/utilize/utilize010.do から ZIP を落として、中の CSV を取り出す
 //   2. npm run build:shokuba -- <CSVのパス>
-// 出力: data/shokuba-index.json（大きいのでリポジトリには入れない。.gitignore 済み）
+// 出力: data/shokuba-index.json.gz（圧縮して約5MB。公開版でも使うのでリポジトリに入れる）
 //
 // CSV は Shift_JIS（Windows-31J）で、約16万社・634列・400MB 超。全部を読み込まず、少しずつ読んで必要な列だけ残す。
 
 import { createReadStream, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 // 列の見出し（完全一致）。lib/shokuba.ts の SHOKUBA_COLUMNS と同じ順にする。
 const HEADERS = [
@@ -42,7 +43,7 @@ if (!csvPath) {
   process.exit(1);
 }
 const here = dirname(fileURLToPath(import.meta.url));
-const outPath = join(here, "..", "data", "shokuba-index.json");
+const outPath = join(here, "..", "data", "shokuba-index.json.gz");
 
 /** 引用符つき CSV を、文字の流れから1行ずつ取り出す（セルの中の改行・カンマ・"" に対応） */
 function* csvRows(state, text, final) {
@@ -120,5 +121,5 @@ for (const r of csvRows(state, decoder.decode(), true)) handle(r);
 
 mkdirSync(dirname(outPath), { recursive: true });
 const index = { source: basename(csvPath), builtAt: new Date().toISOString(), rows };
-writeFileSync(outPath, JSON.stringify(index));
+writeFileSync(outPath, gzipSync(JSON.stringify(index), { level: 9 }));
 console.log(`${total}社を読み、${rows.length}社を索引にしました → ${outPath}（${(statSync(outPath).size / 1e6).toFixed(1)}MB）`);

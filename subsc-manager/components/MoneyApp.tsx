@@ -43,7 +43,9 @@ function useTab() {
 }
 
 const SERVER_DOWN =
-  "PC のアプリとつながらず、読み書きができません。PC ではデスクトップのアイコンから開き直してください。スマホでは、PC がスリープしていないかを確かめてください。";
+  process.env.NEXT_PUBLIC_STORAGE === "browser"
+    ? "このブラウザに保存できませんでした。プライベートモードや、ブラウザの保存の設定を確かめてください。"
+    : "PC のアプリとつながらず、読み書きができません。PC ではデスクトップのアイコンから開き直してください。スマホでは、PC がスリープしていないかを確かめてください。";
 const CHANGED = "ほかの画面で変わっていたので、最新の内容に読み直しました。いまの操作は保存していないので、もう一度行ってください。";
 
 export default function MoneyApp({ store, initial }: { store: Store; initial: AppData }) {
@@ -152,7 +154,7 @@ export default function MoneyApp({ store, initial }: { store: Store; initial: Ap
 
       <p className="meta">
         {process.env.NEXT_PUBLIC_STORAGE === "browser"
-          ? "データはこのブラウザの中にだけ保存されます（サーバーには送りません）。"
+          ? "データはこのブラウザの中にだけ保存されます（サーバーには送りません）。ブラウザのデータを消すと、記録も消えます。"
           : "データは PC の中のファイルにだけ保存されます。"}
       </p>
     </main>

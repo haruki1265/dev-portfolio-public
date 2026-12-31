@@ -40,8 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# しょくばらぼの索引（元データから作り直せる・大きい）
-/data/
+# data の中は、圧縮したしょくばらぼの索引（公開版でも使う）だけを入れる
+/data/*
+!/data/shokuba-index.json.gz
 
 # この PC だけの設定（AI の調べ結果を置くフォルダの場所など）
 /local.config.json
