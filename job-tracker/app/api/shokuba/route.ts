@@ -1,15 +1,19 @@
 // 会社名で、しょくばらぼの索引を探す：GET /api/shokuba?q=メルカリ
-// 索引（data/shokuba-index.json）は大きいので、最初の1回だけ読み込んで、あとはメモリの中で探す。
+// 索引（data/shokuba-index.json.gz）は大きいので、最初の1回だけ読み込んで、あとはメモリの中で探す。
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { promisify } from "node:util";
+import { gunzip } from "node:zlib";
 import type { NextRequest } from "next/server";
 import { lookupShokuba, searchShokuba, type ShokubaIndex } from "@/lib/shokuba";
 
 let cache: Promise<ShokubaIndex> | null = null;
 
 function loadIndex(): Promise<ShokubaIndex> {
-  cache ??= readFile(join(process.cwd(), "data", "shokuba-index.json"), "utf8").then((t) => JSON.parse(t) as ShokubaIndex);
+  cache ??= readFile(join(process.cwd(), "data", "shokuba-index.json.gz"))
+    .then((b) => promisify(gunzip)(b))
+    .then((b) => JSON.parse(b.toString("utf8")) as ShokubaIndex);
   // 読めなかったときは、次の呼び出しでもう一度試せるように覚えない
   cache.catch(() => (cache = null));
   return cache;

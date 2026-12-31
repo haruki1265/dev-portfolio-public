@@ -70,9 +70,11 @@ export default function ResearchTable({
           ✅ 一次情報 ／ 🟡 複数の二次情報 ／ ⚠️ 未確認。
         </p>
         <div className="research-actions">
-          <button className="btn primary small" onClick={onImportAi} disabled={busy}>
-            AI の調べ結果を取り込む
-          </button>
+          {!process.env.NEXT_PUBLIC_HOSTED && (
+            <button className="btn primary small" onClick={onImportAi} disabled={busy}>
+              AI の調べ結果を取り込む
+            </button>
+          )}
           <button className="btn ghost small" onClick={onAutoFill} disabled={busy}>
           {busy ? "取っています…" : `しょくばらぼから自動で入れる（結び付け済み ${linked}/${companies.length}社）`}
           </button>
@@ -116,7 +118,7 @@ export default function ResearchTable({
         </tbody>
       </table>
       <p className="hint">
-        出典：厚生労働省「職場情報総合サイト（しょくばらぼ）」のオープンデータを加工して作成（新卒の離職率は、直近3年度の採用者数と離職者数から計算）。しょくばらぼの数字は企業の自己申告で、会社ごとに対象（正社員だけか、全員か）が違うことがあります。
+        <a href="https://shokuba.mhlw.go.jp" target="_blank" rel="noreferrer">職場情報総合サイト（しょくばらぼ）</a>（厚生労働省）のデータを加工して作成（新卒の離職率は、直近3年度の採用者数と離職者数から計算）。しょくばらぼの数字は企業の自己申告で、会社ごとに対象（正社員だけか、全員か）が違うことがあります。
       </p>
     </div>
   );

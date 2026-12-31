@@ -28,6 +28,8 @@ async function patchDir(): Promise<string> {
 }
 
 export async function GET() {
+  // 公開版にはファイルを置くフォルダがないので、サーバーの中は見せない
+  if (process.env.VERCEL) return Response.json({ error: "公開版では使えません" }, { status: 404 });
   const dir = await patchDir();
   let names: string[];
   try {
