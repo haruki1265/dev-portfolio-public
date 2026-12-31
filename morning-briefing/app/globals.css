@@ -1,0 +1,101 @@
+/* B ベントー：白地、黒い文字、強調は緑だけ。白い文字は使わない */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f1f3f4;
+  --ink: #0b0b10;
+  --ink-2: #4b5059;
+  --line: #d5dadd;
+  --green: #00a862;
+  --green-deep: #00804a;
+  --green-soft: #e3f7ec;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, .number { font-family: var(--font-display), sans-serif; font-weight: 800; line-height: 1.35; }
+h1 { font-size: clamp(28px, 4.4vw, 48px); word-break: auto-phrase; text-wrap: balance; }
+h2 { font-size: clamp(24px, 3vw, 34px); word-break: auto-phrase; }
+h3 { font-size: 19px; }
+h4 { font-size: 17px; line-height: 1.5; }
+
+a { color: var(--green-deep); font-size: 14px; }
+a:hover { text-decoration-thickness: 2px; }
+button:focus-visible, a:focus-visible, pre:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.page { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; display: grid; gap: 72px; }
+.page > * { min-width: 0; }
+.lead { color: var(--ink-2); max-width: 44em; margin: 8px 0 24px; }
+
+.box { background: var(--panel); border-radius: 24px; padding: 24px; }
+.key { background: var(--green-soft); border: 2px solid var(--green); }
+
+.bento { display: grid; gap: 16px; grid-template-columns: 2fr 1fr; }
+.hero-main { grid-row: span 2; display: grid; align-content: center; gap: 16px; padding: 40px; }
+.eyebrow, .date { color: var(--green-deep); font-weight: 700; }
+.number { font-size: 60px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.number span { font-size: 20px; margin-left: 4px; }
+.number.small { font-size: 44px; }
+.number.small span { font-size: 16px; font-family: var(--font-body), sans-serif; font-weight: 400; color: var(--ink-2); }
+
+.trust { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+.trust-name { font-weight: 700; }
+.bar { height: 12px; border-radius: 6px; background: var(--line); margin-top: 12px; overflow: hidden; }
+.bar div { height: 100%; background: var(--ink-2); }
+.bar .verified { background: var(--green); }
+
+.controls { display: grid; gap: 12px; margin-bottom: 20px; }
+.controls > div { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 999px; min-height: 44px; padding: 6px 16px; cursor: pointer;
+}
+button:hover { border-color: var(--ink-2); }
+button[aria-pressed="true"] { background: var(--green-soft); border-color: var(--green); font-weight: 700; }
+
+.headline { font-size: clamp(20px, 2.6vw, 28px); margin-bottom: 8px; }
+.section-title { margin: 32px 0 12px; }
+.items, .notes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.items li { display: flex; flex-direction: column; gap: 8px; }
+.sources { margin-top: auto; font-size: 14px; }
+.sources a + a { margin-left: 12px; }
+.published { font-size: 14px; color: var(--ink-2); }
+.chip { font-size: 14px; font-weight: 700; }
+.use { font-size: 14px; color: var(--ink-2); }
+.notes { margin-top: 32px; }
+.notes li { margin-top: 8px; }
+
+.markdown {
+  margin: 0; background: var(--panel); border-radius: 24px; padding: 24px; max-height: 560px; overflow: auto;
+  font-family: ui-monospace, Consolas, "BIZ UDGothic", monospace; font-size: 14px; white-space: pre-wrap;
+}
+
+.flow { display: grid; gap: 16px; grid-template-columns: repeat(5, 1fr); margin-top: 24px; }
+.flow h3 { margin: 12px 0 4px; }
+.step {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--green); background: var(--green-soft); font-weight: 700;
+}
+.changes { display: grid; gap: 16px; grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+footer { color: var(--ink-2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+
+@media (max-width: 900px) {
+  .page { gap: 56px; }
+  .bento, .trust, .flow, .changes { grid-template-columns: 1fr; }
+  .hero-main { grid-row: auto; padding: 28px 24px; }
+}
+
+.bento .number { margin-bottom: 8px; }
+.changes h3 { margin: 4px 0 8px; word-break: auto-phrase; }
